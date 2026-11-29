@@ -23,7 +23,7 @@ object NotificationHelper {
     private const val ID_WARNING = 2200
     private const val ID_PENALTY = 6660
 
-    private const val COLOR_CYAN = 0xFF00E5FF.toInt()
+    private const val COLOR_VIOLET = 0xFFA855F7.toInt()
     private const val COLOR_CRIMSON = 0xFFFF1E42.toInt()
 
     fun createChannels(context: Context) {
@@ -66,7 +66,7 @@ object NotificationHelper {
             channel = CHANNEL_WARNING,
             title = "[! SYSTEM WARNING: 2 HOURS REMAINING TO COMPLETE DAILY QUESTS !]",
             text = body,
-            color = COLOR_CYAN
+            color = COLOR_VIOLET
         )
     }
 

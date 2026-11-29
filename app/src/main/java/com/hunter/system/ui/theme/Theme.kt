@@ -9,18 +9,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 object SystemPalette {
-    val Void = Color(0xFF020617)
-    val Panel = Color(0xFF0B1221)
+    val Void = Color(0xFF05030F)
+    val VoidDeep = Color(0xFF020108)
+    val Panel = Color(0xFF0E0B1F)
     val PanelRaised = Color(0xFF111A2E)
-    val Cyan = Color(0xFF00E5FF)
-    val Sky = Color(0xFF38BDF8)
+    val PanelGlass = Color(0xFF140A2E)
+    val Violet = Color(0xFFA855F7)
+    val Lilac = Color(0xFFC084FC)
     val Crimson = Color(0xFFFF1E42)
     val CrimsonSoft = Color(0xFFFF6B81)
     val Gold = Color(0xFFFACC15)
@@ -36,19 +40,47 @@ data class SystemColors(
 )
 
 val LocalSystemColors = compositionLocalOf {
-    SystemColors(SystemPalette.Cyan, SystemPalette.Sky, isPenalty = false)
+    SystemColors(SystemPalette.Violet, SystemPalette.Lilac, isPenalty = false)
 }
 
-/** Monospace styles for [SYSTEM] headers, timers, stats and ranks. */
+/**
+ * Monospace styles for [SYSTEM] headers, timers, stats and ranks.
+ * Header / Value / Big / Timer carry a soft glow in the current accent colour,
+ * so they turn crimson automatically in the Penalty Zone.
+ */
 object SystemType {
     val Mono = FontFamily.Monospace
 
-    val Header = TextStyle(fontFamily = Mono, fontWeight = FontWeight.Bold, fontSize = 14.sp, letterSpacing = 2.sp)
+    private fun glow(color: Color, radius: Float) =
+        Shadow(color = color.copy(alpha = 0.75f), offset = Offset.Zero, blurRadius = radius)
+
+    val Header: TextStyle
+        @Composable get() = TextStyle(
+            fontFamily = Mono, fontWeight = FontWeight.Bold, fontSize = 14.sp, letterSpacing = 2.5.sp,
+            shadow = glow(LocalSystemColors.current.accent, 14f)
+        )
+
     val Label = TextStyle(fontFamily = Mono, fontWeight = FontWeight.Medium, fontSize = 12.sp, letterSpacing = 1.sp)
-    val Value = TextStyle(fontFamily = Mono, fontWeight = FontWeight.Bold, fontSize = 18.sp, letterSpacing = 1.sp)
-    val Big = TextStyle(fontFamily = Mono, fontWeight = FontWeight.Bold, fontSize = 34.sp, letterSpacing = 2.sp)
-    val Timer = TextStyle(fontFamily = Mono, fontWeight = FontWeight.Bold, fontSize = 40.sp, letterSpacing = 4.sp)
-    val Button = TextStyle(fontFamily = Mono, fontWeight = FontWeight.Bold, fontSize = 13.sp, letterSpacing = 1.sp)
+
+    val Value: TextStyle
+        @Composable get() = TextStyle(
+            fontFamily = Mono, fontWeight = FontWeight.Bold, fontSize = 18.sp, letterSpacing = 1.sp,
+            shadow = glow(LocalSystemColors.current.accent, 10f)
+        )
+
+    val Big: TextStyle
+        @Composable get() = TextStyle(
+            fontFamily = Mono, fontWeight = FontWeight.Black, fontSize = 38.sp, letterSpacing = 2.sp,
+            shadow = glow(LocalSystemColors.current.accent, 28f)
+        )
+
+    val Timer: TextStyle
+        @Composable get() = TextStyle(
+            fontFamily = Mono, fontWeight = FontWeight.Bold, fontSize = 42.sp, letterSpacing = 5.sp,
+            shadow = glow(LocalSystemColors.current.accent, 30f)
+        )
+
+    val Button = TextStyle(fontFamily = Mono, fontWeight = FontWeight.Bold, fontSize = 13.sp, letterSpacing = 1.5.sp)
 }
 
 private val SystemTypography = Typography().let { base ->
@@ -71,12 +103,12 @@ private val SystemTypography = Typography().let { base ->
 @Composable
 fun SystemTheme(penalty: Boolean, content: @Composable () -> Unit) {
     val accent by animateColorAsState(
-        targetValue = if (penalty) SystemPalette.Crimson else SystemPalette.Cyan,
+        targetValue = if (penalty) SystemPalette.Crimson else SystemPalette.Violet,
         animationSpec = tween(durationMillis = 1200),
         label = "accent"
     )
     val secondary by animateColorAsState(
-        targetValue = if (penalty) SystemPalette.CrimsonSoft else SystemPalette.Sky,
+        targetValue = if (penalty) SystemPalette.CrimsonSoft else SystemPalette.Lilac,
         animationSpec = tween(durationMillis = 1200),
         label = "accentSecondary"
     )

@@ -1,5 +1,12 @@
 package com.hunter.system.ui
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -133,7 +140,10 @@ private fun SystemTopBar(data: SaveData) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            SystemHeader("[SYSTEM]", colors.accent)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                SystemHeader("[SYSTEM]", colors.accent)
+                BlinkingCursor(colors.accent)
+            }
             Text(
                 text = "${data.player.hunterName.uppercase()}  ·  LV.${data.player.level}  ·  ${SystemEngine.rankFor(data.player.level).label}",
                 style = SystemType.Label,
@@ -156,23 +166,60 @@ private fun SystemTopBar(data: SaveData) {
 }
 
 @Composable
+private fun BlinkingCursor(color: Color) {
+    val transition = rememberInfiniteTransition(label = "cursor")
+    val alpha by transition.animateFloat(
+        initialValue = 1f,
+        targetValue = 0f,
+        animationSpec = infiniteRepeatable(tween(530, easing = LinearEasing), RepeatMode.Reverse),
+        label = "cursorAlpha"
+    )
+    Text(
+        text = "_",
+        style = SystemType.Header,
+        color = color.copy(alpha = alpha),
+        modifier = Modifier.padding(start = 2.dp)
+    )
+}
+
+@Composable
 private fun SystemBottomBar(selected: SystemTab, onSelect: (SystemTab) -> Unit) {
     val colors = LocalSystemColors.current
-    NavigationBar(containerColor = SystemPalette.Panel.copy(alpha = 0.96f), tonalElevation = 0.dp) {
-        SystemTab.entries.forEach { item ->
-            NavigationBarItem(
-                selected = item == selected,
-                onClick = { onSelect(item) },
-                icon = { Icon(item.icon, contentDescription = item.label) },
-                label = { Text(item.label, style = SystemType.Label) },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = colors.accent,
-                    selectedTextColor = colors.accent,
-                    indicatorColor = colors.accent.copy(alpha = 0.14f),
-                    unselectedIconColor = SystemPalette.TextMuted,
-                    unselectedTextColor = SystemPalette.TextMuted
+    Column(Modifier.fillMaxWidth()) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(Brush.horizontalGradient(listOf(Color.Transparent, colors.accent, Color.Transparent)))
+        )
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(10.dp)
+                .background(Brush.verticalGradient(listOf(colors.accent.copy(alpha = 0.12f), Color.Transparent)))
+        )
+        NavigationBar(containerColor = SystemPalette.VoidDeep.copy(alpha = 0.92f), tonalElevation = 0.dp) {
+            SystemTab.entries.forEach { item ->
+                val isSelected = item == selected
+                NavigationBarItem(
+                    selected = isSelected,
+                    onClick = { onSelect(item) },
+                    icon = { Icon(item.icon, contentDescription = item.label) },
+                    label = {
+                        Text(
+                            item.label,
+                            style = if (isSelected) SystemType.Header.copy(fontSize = 11.sp) else SystemType.Label
+                        )
+                    },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = Color.White,
+                        selectedTextColor = colors.accent,
+                        indicatorColor = colors.accent.copy(alpha = 0.28f),
+                        unselectedIconColor = SystemPalette.TextMuted,
+                        unselectedTextColor = SystemPalette.TextMuted
+                    )
                 )
-            )
+            }
         }
     }
 }

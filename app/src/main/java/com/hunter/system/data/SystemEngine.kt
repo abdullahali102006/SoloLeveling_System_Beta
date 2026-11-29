@@ -13,12 +13,16 @@ import kotlin.random.Random
  */
 object SystemEngine {
 
-    const val XP_PER_QUEST = 15
-    const val POINTS_PER_LEVEL = 3
+    const val XP_PER_QUEST = 5
+    const val POINTS_PER_LEVEL = 1
 
     // ---------------------------------------------------------------- Levels
 
-    fun xpToNext(level: Int): Int = 100 + (level - 1) * 50
+    /** Steep quadratic curve: 200 XP for Lv 2, ~2,500 for Lv 10, ~9,700 for Lv 25. */
+    fun xpToNext(level: Int): Int {
+        val n = level - 1
+        return 200 + 120 * n + 15 * n * n
+    }
 
     fun rankFor(level: Int): HunterRank =
         HunterRank.entries.last { level >= it.minLevel }
@@ -78,14 +82,22 @@ object SystemEngine {
     fun defaultQuests(level: Int): List<Quest> =
         DefaultData.defaultTemplates.map { questFromTemplate(it, level) }
 
-    /** Balanced set: exactly one quest from each category, targets scaled to level. */
-    fun generateQuests(level: Int, random: Random = Random.Default): List<Quest> =
-        QuestCategory.entries.map { category ->
-            val pool = DefaultData.templatePool[category].orEmpty()
-            val template = if (pool.isEmpty()) DefaultData.defaultTemplates.first { it.category == category }
-            else pool.random(random)
-            questFromTemplate(template, level)
-        }
+    /** The daily quest is fixed: always the same four physical objectives. */
+    fun generateQuests(level: Int): List<Quest> = defaultQuests(level)
+
+    /**
+     * Upgrades older saves. Version 1 used mixed-category, level-scaled quests; from
+     * version 2 the System-assigned quests are replaced by the fixed physical set.
+     * Custom quests are kept.
+     */
+    fun migrate(save: SaveData): SaveData {
+        if (save.version >= DefaultData.SAVE_VERSION) return save
+        val custom = save.quests.filter { it.isCustom }
+        return save.copy(
+            version = DefaultData.SAVE_VERSION,
+            quests = defaultQuests(save.player.level) + custom
+        )
+    }
 
     fun resetForNewDay(quests: List<Quest>, level: Int): List<Quest> = quests.map { q ->
         q.copy(
@@ -221,11 +233,11 @@ object SystemEngine {
 
         val p0 = data.player
         val newStreak = p0.streak + 1
-        val xp = 100 + p0.level * 10 + min(newStreak, 30) * 5
-        val bonusPoints = 1 + if (newStreak % 7 == 0) 2 else 0
-        val gains: Map<StatType, Int> = data.quests.groupingBy { it.stat }.eachCount()
-        var stats = p0.stats
-        gains.forEach { (type, amount) -> stats = stats.plus(type, amount) }
+        val xp = 40 + p0.level * 2 + min(newStreak, 20)
+        val bonusPoints = if (newStreak % 7 == 0) 1 else 0
+        // Hard mode: Daily Clears no longer raise stats automatically.
+        val gains: Map<StatType, Int> = emptyMap()
+        val stats = p0.stats
 
         val (leveled, gained) = addXp(
             p0.copy(

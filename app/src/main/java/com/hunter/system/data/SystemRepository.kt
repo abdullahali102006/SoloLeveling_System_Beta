@@ -57,7 +57,7 @@ class SystemRepository(context: Context) {
         } catch (e: IllegalArgumentException) {
             return "Invalid save data: ${e.message?.take(120) ?: "parse error"}"
         }
-        val sanitized = parsed.copy(
+        val sanitized = SystemEngine.migrate(parsed).copy(
             player = parsed.player.copy(
                 level = parsed.player.level.coerceAtLeast(1),
                 xp = parsed.player.xp.coerceAtLeast(0),
@@ -75,7 +75,7 @@ class SystemRepository(context: Context) {
     private fun decodeOrDefault(raw: String?): SaveData {
         if (raw.isNullOrBlank()) return SystemEngine.newSave(LocalDate.now())
         return try {
-            json.decodeFromString(SaveData.serializer(), raw)
+            SystemEngine.migrate(json.decodeFromString(SaveData.serializer(), raw))
         } catch (e: SerializationException) {
             SystemEngine.newSave(LocalDate.now())
         } catch (e: IllegalArgumentException) {

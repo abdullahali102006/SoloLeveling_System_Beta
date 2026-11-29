@@ -122,7 +122,7 @@ data class SystemSettings(
 
 @Serializable
 data class SaveData(
-    val version: Int = 1,
+    val version: Int = DefaultData.SAVE_VERSION,
     val player: PlayerState = PlayerState(),
     val quests: List<Quest> = emptyList(),
     /** ISO date (yyyy-MM-dd) the current quest list belongs to. */
@@ -156,38 +156,18 @@ data class QuestTemplate(
 object DefaultData {
     const val DEFAULT_NAME = "Player 01"
 
-    /** The four pre-loaded daily quests (one per category). */
-    val defaultTemplates: List<QuestTemplate> = listOf(
-        QuestTemplate("Push-ups / Bodyweight Training", QuestCategory.PHYSICAL, 50, "reps", StatType.STR),
-        QuestTemplate("Deep Focus Study / Skill Building", QuestCategory.MENTAL, 90, "mins", StatType.INT),
-        QuestTemplate("Core Conditioning", QuestCategory.CONDITIONING, 20, "mins", StatType.VIT),
-        QuestTemplate("Daily Planning & Review", QuestCategory.DISCIPLINE, 1, "task", StatType.PER)
-    )
+    /** Save-format version. Bump when stored quests must be replaced on upgrade. */
+    const val SAVE_VERSION = 2
 
-    /** Pool used by the System Quest Generator, grouped by category. */
-    val templatePool: Map<QuestCategory, List<QuestTemplate>> = mapOf(
-        QuestCategory.PHYSICAL to listOf(
-            defaultTemplates[0],
-            QuestTemplate("Bodyweight Squats", QuestCategory.PHYSICAL, 60, "reps", StatType.STR),
-            QuestTemplate("Pull-ups / Inverted Rows", QuestCategory.PHYSICAL, 20, "reps", StatType.STR),
-            QuestTemplate("Run / Brisk Walk", QuestCategory.PHYSICAL, 3, "km", StatType.AGI)
-        ),
-        QuestCategory.MENTAL to listOf(
-            defaultTemplates[1],
-            QuestTemplate("Read Non-Fiction", QuestCategory.MENTAL, 30, "pages", StatType.INT),
-            QuestTemplate("Technical Skill Practice", QuestCategory.MENTAL, 60, "mins", StatType.INT)
-        ),
-        QuestCategory.CONDITIONING to listOf(
-            defaultTemplates[2],
-            QuestTemplate("Mobility & Stretching", QuestCategory.CONDITIONING, 15, "mins", StatType.AGI),
-            QuestTemplate("Cardio Intervals", QuestCategory.CONDITIONING, 20, "mins", StatType.VIT)
-        ),
-        QuestCategory.DISCIPLINE to listOf(
-            defaultTemplates[3],
-            QuestTemplate("Journal Entry", QuestCategory.DISCIPLINE, 1, "entry", StatType.PER),
-            QuestTemplate("No-Social-Media Block", QuestCategory.DISCIPLINE, 60, "mins", StatType.PER),
-            QuestTemplate("Hydration Protocol", QuestCategory.DISCIPLINE, 8, "glasses", StatType.VIT, scales = false)
-        )
+    /**
+     * The fixed daily quest: four physical objectives, same targets at every level.
+     * Targets never scale (scales = false).
+     */
+    val defaultTemplates: List<QuestTemplate> = listOf(
+        QuestTemplate("Push-ups", QuestCategory.PHYSICAL, 100, "reps", StatType.STR, scales = false),
+        QuestTemplate("Sit-ups", QuestCategory.PHYSICAL, 100, "reps", StatType.VIT, scales = false),
+        QuestTemplate("Squats", QuestCategory.PHYSICAL, 100, "reps", StatType.STR, scales = false),
+        QuestTemplate("Running", QuestCategory.PHYSICAL, 10, "km", StatType.AGI, scales = false)
     )
 
     fun penaltyPool(): List<PenaltyTask> = listOf(

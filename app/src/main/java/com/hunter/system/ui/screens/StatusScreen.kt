@@ -120,7 +120,7 @@ fun StatusScreen(data: SaveData, viewModel: SystemViewModel) {
             }
             Spacer(Modifier.height(6.dp))
             Text(
-                "Each level grants +${SystemEngine.POINTS_PER_LEVEL} allocatable points. Daily Clears raise the stats linked to your quests.",
+                "Each level grants +${SystemEngine.POINTS_PER_LEVEL} allocatable point. Every 7th consecutive Daily Clear grants +1 bonus point.",
                 style = MaterialTheme.typography.bodySmall,
                 color = SystemPalette.TextMuted
             )
