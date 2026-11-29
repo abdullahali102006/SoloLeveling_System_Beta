@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Original geometric glyph: chamfered frame with a rising chevron. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:strokeColor="#00E5FF"
+        android:strokeWidth="3"
+        android:fillColor="#0B1221"
+        android:pathData="M40,30 L74,30 L78,34 L78,74 L68,78 L34,78 L30,74 L30,40 Z" />
+    <path
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="4"
+        android:strokeLineCap="square"
+        android:fillColor="#00000000"
+        android:pathData="M40,64 L54,48 L68,64" />
+    <path
+        android:fillColor="#00E5FF"
+        android:pathData="M52,38 L56,38 L56,42 L52,42 Z" />
+</vector>
