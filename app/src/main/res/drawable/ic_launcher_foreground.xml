@@ -1,22 +1,70 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Original geometric glyph: chamfered frame with a rising chevron. -->
+<!-- Capital "A" in a chamfered System frame, violet glow on void. Kept inside the 66dp safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+
+    <!-- Frame glow -->
     <path
-        android:strokeColor="#00E5FF"
-        android:strokeWidth="3"
-        android:fillColor="#0B1221"
-        android:pathData="M40,30 L74,30 L78,34 L78,74 L68,78 L34,78 L30,74 L30,40 Z" />
-    <path
-        android:strokeColor="#38BDF8"
-        android:strokeWidth="4"
-        android:strokeLineCap="square"
         android:fillColor="#00000000"
-        android:pathData="M40,64 L54,48 L68,64" />
+        android:strokeColor="#A855F7"
+        android:strokeAlpha="0.18"
+        android:strokeWidth="7"
+        android:pathData="M34,26 L82,26 L82,74 L74,82 L26,82 L26,34 Z" />
+    <!-- Frame panel -->
     <path
-        android:fillColor="#00E5FF"
-        android:pathData="M52,38 L56,38 L56,42 L52,42 Z" />
+        android:fillColor="#0E0B1F"
+        android:strokeColor="#A855F7"
+        android:strokeWidth="2.2"
+        android:pathData="M34,26 L82,26 L82,74 L74,82 L26,82 L26,34 Z" />
+    <!-- Inner frame line -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#C084FC"
+        android:strokeAlpha="0.35"
+        android:strokeWidth="0.8"
+        android:pathData="M35.5,29 L79,29 L79,72.8 L72.8,79 L29,79 L29,35.5 Z" />
+    <!-- Corner brackets -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#A855F7"
+        android:strokeWidth="2"
+        android:strokeLineCap="square"
+        android:pathData="M74,22 L86,22 L86,34 M22,74 L22,86 L34,86" />
+
+    <!-- "A" outer glow -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#A855F7"
+        android:strokeAlpha="0.16"
+        android:strokeWidth="13"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M39,72 L54,36 L69,72 M44.5,60 L63.5,60" />
+    <!-- "A" mid glow -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#A855F7"
+        android:strokeAlpha="0.35"
+        android:strokeWidth="8.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M39,72 L54,36 L69,72 M44.5,60 L63.5,60" />
+    <!-- "A" core -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#A855F7"
+        android:strokeWidth="5.5"
+        android:strokeLineCap="square"
+        android:strokeLineJoin="miter"
+        android:pathData="M39,72 L54,36 L69,72 M44.5,60 L63.5,60" />
+    <!-- "A" bright highlight -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F3E8FF"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:pathData="M40.5,71 L54,38.5 L67.5,71" />
 </vector>

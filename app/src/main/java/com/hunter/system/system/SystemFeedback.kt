@@ -40,55 +40,83 @@ class SystemFeedback(context: Context) {
             appContext.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
         }
 
-    private data class Note(val freq: Double, val ms: Int, val gapMs: Int = 0)
+    private enum class Timbre { CRYSTAL, SOFT, ALARM }
+
+    /**
+     * One synthesised event. [glideTo] bends the pitch across the note,
+     * [chord] adds extra simultaneous frequencies.
+     */
+    private data class Note(
+        val freq: Double,
+        val ms: Int,
+        val gapMs: Int = 0,
+        val glideTo: Double = freq,
+        val chord: List<Double> = emptyList()
+    )
 
     // ------------------------------------------------------------ Public cues
+    // All cues are original synthesised sounds: glassy "holographic interface" chimes.
 
     fun click() {
-        play(listOf(Note(1760.0, 35)), volume = 0.18f)
+        play(listOf(Note(2093.0, 28, glideTo = 2349.0)), volume = 0.16f, timbre = Timbre.CRYSTAL, echo = false)
         vibrate(longArrayOf(0, 12), intArrayOf(0, 90))
     }
 
     fun questComplete() {
-        play(listOf(Note(987.77, 70, 10), Note(1318.51, 140)), volume = 0.35f)
+        play(
+            listOf(
+                Note(1318.5, 70, 15, chord = listOf(1975.5)),
+                Note(1760.0, 260, chord = listOf(2637.0))
+            ),
+            volume = 0.36f,
+            timbre = Timbre.CRYSTAL
+        )
         vibrate(longArrayOf(0, 30, 50, 40), intArrayOf(0, 160, 0, 220))
     }
 
     fun statAllocated() {
-        play(listOf(Note(1318.51, 45, 5), Note(1567.98, 60)), volume = 0.25f)
+        play(listOf(Note(1567.98, 50, 8), Note(2093.0, 140, glideTo = 2217.5)), volume = 0.26f, timbre = Timbre.CRYSTAL)
         vibrate(longArrayOf(0, 15), intArrayOf(0, 140))
     }
 
     fun levelUp() {
         play(
             listOf(
-                Note(523.25, 90, 15), Note(659.25, 90, 15),
-                Note(783.99, 90, 15), Note(1046.50, 320)
+                Note(392.0, 260, 0, glideTo = 1568.0, chord = listOf(588.0)),   // rising energy sweep
+                Note(1046.5, 110, 20, chord = listOf(1568.0)),
+                Note(1318.5, 110, 20, chord = listOf(1975.5)),
+                Note(1568.0, 520, chord = listOf(2093.0, 2637.0))
             ),
-            volume = 0.45f
+            volume = 0.42f,
+            timbre = Timbre.CRYSTAL
         )
-        vibrate(longArrayOf(0, 40, 60, 40, 60, 120), intArrayOf(0, 180, 0, 200, 0, 255))
+        vibrate(longArrayOf(0, 40, 60, 40, 60, 140), intArrayOf(0, 180, 0, 200, 0, 255))
     }
 
     fun dailyClear() {
         play(
             listOf(
-                Note(783.99, 110, 20), Note(987.77, 110, 20), Note(1174.66, 110, 20),
-                Note(1567.98, 220, 40), Note(1174.66, 90, 10), Note(1567.98, 420)
+                Note(261.6, 420, 0, glideTo = 523.3, chord = listOf(392.0)),     // low swell
+                Note(1046.5, 120, 25, chord = listOf(1318.5)),
+                Note(1174.7, 120, 25, chord = listOf(1568.0)),
+                Note(1568.0, 140, 40, chord = listOf(2093.0)),
+                Note(2093.0, 700, chord = listOf(1318.5, 1568.0, 3136.0))
             ),
-            volume = 0.5f
+            volume = 0.46f,
+            timbre = Timbre.CRYSTAL
         )
-        vibrate(longArrayOf(0, 60, 80, 60, 80, 220), intArrayOf(0, 200, 0, 220, 0, 255))
+        vibrate(longArrayOf(0, 60, 80, 60, 80, 260), intArrayOf(0, 200, 0, 220, 0, 255))
     }
 
     fun penaltyAlarm() {
         val notes = buildList {
-            repeat(4) {
-                add(Note(440.0, 160, 30))
-                add(Note(311.13, 220, 60))
+            add(Note(110.0, 380, 60, glideTo = 82.4, chord = listOf(116.5)))    // heavy drop
+            repeat(3) {
+                add(Note(622.3, 150, 40, chord = listOf(659.3)))               // dissonant siren pair
+                add(Note(466.2, 230, 90, glideTo = 415.3, chord = listOf(493.9)))
             }
         }
-        play(notes, volume = 0.55f, harsh = true)
+        play(notes, volume = 0.5f, timbre = Timbre.ALARM)
         vibrate(
             longArrayOf(0, 400, 150, 400, 150, 600),
             intArrayOf(0, 255, 0, 255, 0, 255)
@@ -96,17 +124,18 @@ class SystemFeedback(context: Context) {
     }
 
     fun error() {
-        play(listOf(Note(220.0, 120, 30), Note(196.0, 180)), volume = 0.35f, harsh = true)
+        play(listOf(Note(311.1, 110, 30, chord = listOf(329.6)), Note(233.1, 200, glideTo = 207.7)), volume = 0.32f, timbre = Timbre.ALARM, echo = false)
         vibrate(longArrayOf(0, 80, 60, 80), intArrayOf(0, 200, 0, 200))
     }
 
     // ------------------------------------------------------------ Synthesis
 
-    private fun play(notes: List<Note>, volume: Float, harsh: Boolean = false) {
+    private fun play(notes: List<Note>, volume: Float, timbre: Timbre = Timbre.SOFT, echo: Boolean = true) {
         if (!soundEnabled || notes.isEmpty()) return
+        val harsh = timbre == Timbre.ALARM
         scope.launch {
             val sampleRate = 44_100
-            val samples = synthesize(notes, sampleRate, volume, harsh)
+            val samples = synthesize(notes, sampleRate, volume, timbre, echo)
             if (samples.isEmpty()) return@launch
             val durationMs = samples.size * 1000L / sampleRate
             val track = try {
@@ -148,32 +177,56 @@ class SystemFeedback(context: Context) {
         }
     }
 
-    private fun synthesize(notes: List<Note>, sampleRate: Int, volume: Float, harsh: Boolean): ShortArray {
-        val total = notes.sumOf { (it.ms + it.gapMs) * sampleRate / 1000 }
-        val buffer = ShortArray(total)
+    private fun voice(phase: Double, timbre: Timbre): Double = when (timbre) {
+        // Glassy bell: fundamental + bright inharmonic partials
+        Timbre.CRYSTAL -> sin(phase) + 0.45 * sin(2.0 * phase) + 0.22 * sin(3.01 * phase) + 0.10 * sin(5.4 * phase)
+        Timbre.SOFT -> sin(phase) + 0.25 * sin(2.0 * phase)
+        // Square-ish, aggressive
+        Timbre.ALARM -> sin(phase) + 0.45 * sin(3.0 * phase) + 0.25 * sin(5.0 * phase) + 0.12 * sin(7.0 * phase)
+    }
+
+    private fun synthesize(notes: List<Note>, sampleRate: Int, volume: Float, timbre: Timbre, echo: Boolean): ShortArray {
+        val body = notes.sumOf { (it.ms + it.gapMs) * sampleRate / 1000 }
+        val echoDelay = (sampleRate * 0.14).toInt()
+        val tail = if (echo) echoDelay * 5 else sampleRate / 50
+        val mix = FloatArray(body + tail)
+        val twoPi = 2.0 * PI
         var pos = 0
         for (note in notes) {
             val len = note.ms * sampleRate / 1000
-            val attackSamples = sampleRate * 0.006
+            val attack = sampleRate * (if (timbre == Timbre.ALARM) 0.004 else 0.003)
+            val decayRate = if (timbre == Timbre.ALARM) 1.4 else 3.6
+            val freqs = listOf(note.freq) + note.chord
+            val phases = DoubleArray(freqs.size)
             for (i in 0 until len) {
-                if (pos + i >= buffer.size) break
-                val t = i.toDouble() / sampleRate
-                val attack = min(1.0, i / attackSamples)
-                val decay = exp(-3.2 * i / len)
-                val w = 2.0 * PI * note.freq * t
-                val wave = if (harsh) {
-                    // Square-ish timbre for alarms
-                    sin(w) + 0.33 * sin(3 * w) + 0.2 * sin(5 * w)
-                } else {
-                    // Bell / chime timbre
-                    sin(w) + 0.35 * sin(2 * w) + 0.12 * sin(3 * w) + 0.05 * sin(4.2 * w)
+                if (pos + i >= mix.size) break
+                val progress = i.toDouble() / len
+                val bend = 1.0 + (note.glideTo / note.freq - 1.0) * progress
+                var sample = 0.0
+                for (k in freqs.indices) {
+                    // slight detune per voice for a shimmering chorus
+                    val f = freqs[k] * bend * (1.0 + 0.0015 * k)
+                    phases[k] += twoPi * f / sampleRate
+                    sample += voice(phases[k], timbre) * (if (k == 0) 1.0 else 0.6)
                 }
-                val value = wave / 1.55 * attack * decay * volume
-                buffer[pos + i] = (value * Short.MAX_VALUE).toInt().coerceIn(-32767, 32767).toShort()
+                sample /= (1.0 + 0.6 * (freqs.size - 1)) * 1.6
+                val env = min(1.0, i / attack) * exp(-decayRate * progress)
+                val tremolo = if (timbre == Timbre.ALARM) 0.75 + 0.25 * sin(twoPi * 14.0 * i / sampleRate) else 1.0
+                mix[pos + i] += (sample * env * tremolo * volume).toFloat()
             }
             pos += len + note.gapMs * sampleRate / 1000
         }
-        return buffer
+        if (echo) {
+            // feedback delay = spacious "system hall" tail
+            for (i in echoDelay until mix.size) {
+                mix[i] += mix[i - echoDelay] * 0.38f
+            }
+        }
+        val out = ShortArray(mix.size)
+        for (i in mix.indices) {
+            out[i] = (mix[i].coerceIn(-1f, 1f) * 32_000f).toInt().toShort()
+        }
+        return out
     }
 
     private suspend fun fallbackTone(harsh: Boolean, durationMs: Long) {

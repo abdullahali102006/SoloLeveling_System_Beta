@@ -252,7 +252,7 @@ fun SystemEventDialog(event: SystemEvent, onDismiss: () -> Unit) {
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                "+${event.points} allocatable stat points. Hunter rank: ${SystemEngine.rankFor(event.level).label}.",
+                "+${event.points} allocatable stat point" + (if (event.points == 1) "" else "s") + ". Hunter rank: ${SystemEngine.rankFor(event.level).label}.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = SystemPalette.TextPrimary,
                 modifier = Modifier.fillMaxWidth(),
@@ -337,7 +337,9 @@ private fun RewardDialog(reward: DailyReward, onDismiss: () -> Unit) {
         )
         Spacer(Modifier.height(14.dp))
         RewardLine("EXPERIENCE", "+${reward.xp} XP", accent)
-        RewardLine("BONUS STAT POINTS", "+${reward.statPoints}", SystemPalette.Gold)
+        if (reward.statPoints > 0) {
+            RewardLine("7-DAY STREAK BONUS", "+${reward.statPoints} STAT POINT", SystemPalette.Gold)
+        }
         reward.statGains.forEach { (type, amount) ->
             RewardLine("${type.label} (${type.fullName})", "+$amount", accent)
         }

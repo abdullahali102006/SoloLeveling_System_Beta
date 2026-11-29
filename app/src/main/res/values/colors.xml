@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="system_void">#FF020617</color>
-    <color name="system_panel">#FF0B1221</color>
-    <color name="system_cyan">#FF00E5FF</color>
+    <color name="system_void">#FF05030F</color>
+    <color name="system_panel">#FF0E0B1F</color>
+    <color name="system_cyan">#FFA855F7</color>
 </resources>

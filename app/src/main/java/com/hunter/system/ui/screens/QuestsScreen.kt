@@ -16,7 +16,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Psychology
@@ -83,7 +82,6 @@ fun QuestsScreen(data: SaveData, now: Long, viewModel: SystemViewModel) {
 
     var editing by remember { mutableStateOf<Quest?>(null) }
     var adding by remember { mutableStateOf(false) }
-    var deleting by remember { mutableStateOf<Quest?>(null) }
     var confirmGenerate by remember { mutableStateOf(false) }
 
     Column(
@@ -127,7 +125,7 @@ fun QuestsScreen(data: SaveData, now: Long, viewModel: SystemViewModel) {
 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SystemButton(
-                text = "GENERATE QUESTS",
+                text = "RESTORE DAILY QUEST",
                 icon = Icons.Filled.Refresh,
                 onClick = {
                     if (data.quests.any { it.progress > 0 }) confirmGenerate = true else viewModel.generateQuests()
@@ -157,8 +155,7 @@ fun QuestsScreen(data: SaveData, now: Long, viewModel: SystemViewModel) {
                 quest = quest,
                 onIncrement = { viewModel.incrementQuest(quest.id, it) },
                 onComplete = { viewModel.completeQuest(quest.id) },
-                onEdit = { editing = quest },
-                onDelete = { deleting = quest }
+                onEdit = { editing = quest }
             )
         }
         Spacer(Modifier.height(8.dp))
@@ -186,25 +183,11 @@ fun QuestsScreen(data: SaveData, now: Long, viewModel: SystemViewModel) {
         )
     }
 
-    deleting?.let { quest ->
-        ConfirmDialog(
-            title = "[ DELETE QUEST ]",
-            message = "Remove \"${quest.title}\" from your daily quests?",
-            confirmLabel = "DELETE",
-            danger = true,
-            onConfirm = {
-                viewModel.deleteQuest(quest.id)
-                deleting = null
-            },
-            onDismiss = { deleting = null }
-        )
-    }
-
     if (confirmGenerate) {
         ConfirmDialog(
-            title = "[ REGENERATE QUESTS ]",
-            message = "The System will replace today's generated quests with a new balanced set. Progress on them will be lost. Custom quests are kept.",
-            confirmLabel = "GENERATE",
+            title = "[ RESTORE DAILY QUEST ]",
+            message = "The System will reset the daily quest to 100 push-ups, 100 sit-ups, 100 squats and a 10 km run. Progress on them will be lost. Custom quests are kept.",
+            confirmLabel = "RESTORE",
             danger = false,
             onConfirm = {
                 viewModel.generateQuests()
@@ -220,8 +203,7 @@ private fun QuestCard(
     quest: Quest,
     onIncrement: (Int) -> Unit,
     onComplete: () -> Unit,
-    onEdit: () -> Unit,
-    onDelete: () -> Unit
+    onEdit: () -> Unit
 ) {
     val colors = LocalSystemColors.current
     val accent = if (quest.isComplete) SystemPalette.Success else colors.accent
@@ -238,8 +220,6 @@ private fun QuestCard(
                 )
             }
             SystemIconButton(Icons.Filled.Edit, "Edit quest", onEdit, accent = accent)
-            Spacer(Modifier.width(6.dp))
-            SystemIconButton(Icons.Filled.Delete, "Delete quest", onDelete, accent = SystemPalette.CrimsonSoft)
         }
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
